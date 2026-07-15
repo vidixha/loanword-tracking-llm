@@ -1,0 +1,4 @@
+# Extra requirements for the GPU sweep (TransformerBridge backend + fast HF downloads)
+transformer-lens>=3.0
+accelerate>=0.30
+hf_transfer

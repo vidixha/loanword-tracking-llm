@@ -1,0 +1,29 @@
+# CPU smoke config for a REAL small model (needs HF network access).
+# The fully-offline path is scripts/smoke_test_cpu.py (synthetic tiny model).
+run_name: smoke_cpu_real
+
+models:
+  - name: HuggingFaceTB/SmolLM2-135M
+    slug: smollm2-135m
+
+data:
+  pairs_path: data/processed/pairs.jsonl
+  languages: [fr, de, es]
+  max_pairs: 120                 # keep CPU runtime in minutes
+
+extraction:
+  backend: hf
+  device: cpu
+  dtype: float32
+  batch_size: 8
+
+probing:
+  n_splits: 4
+  seed: 0
+  poolings: [mean, last]
+  topk_dims: [1, 8]
+  shuffled_layers: peak
+
+ablations:
+  per_language_curves: true
+  balanced_subsample: true

@@ -1,0 +1,34 @@
+# Full Experiment 1 sweep: 3 models x 3 languages (FR/DE/ES), ~1.6k pairs.
+# Run scripts/verify_model_loading.py --config configs/full_sweep.yaml FIRST.
+run_name: full_sweep
+
+models:
+  - name: CohereForAI/aya-expanse-8b     # hub redirects to CohereLabs/aya-expanse-8b
+    slug: aya-expanse-8b
+  - name: Qwen/Qwen3-8B
+    slug: qwen3-8b
+  - name: meta-llama/Llama-3.1-8B-Instruct
+    slug: llama31-8b-instruct
+
+data:
+  pairs_path: data/processed/pairs.jsonl
+  languages: [fr, de, es]
+  single_tag_only: false
+
+extraction:
+  backend: transformer_lens     # uniform across all 3 models (task.md decision)
+  device: cuda
+  dtype: float16
+  batch_size: 8
+  tl_compatibility_mode: false  # raw HF numerics (Bridge default); documented choice
+
+probing:
+  n_splits: 5
+  seed: 0
+  poolings: [mean, last]
+  topk_dims: [1, 8, 64]
+  shuffled_layers: peak
+
+ablations:
+  per_language_curves: true
+  balanced_subsample: true      # Scenario-D control: subsample DE down to min(N)

@@ -1,0 +1,30 @@
+# Pilot (task.md recommendation): German only, Llama-3.1-8B-Instruct only.
+# Fast sanity check (~15-20 min GPU) before the full 3x3 sweep.
+run_name: pilot_german_llama
+
+models:
+  - name: meta-llama/Llama-3.1-8B-Instruct
+    slug: llama31-8b-instruct
+
+data:
+  pairs_path: data/processed/pairs.jsonl
+  languages: [de]
+  single_tag_only: false
+
+extraction:
+  backend: transformer_lens     # switch to `hf` if the Bridge misbehaves — identical numerics
+  device: cuda
+  dtype: float16
+  batch_size: 8
+  tl_compatibility_mode: false  # raw HF numerics; decide ONCE, never mix modes
+
+probing:
+  n_splits: 5
+  seed: 0
+  poolings: [mean, last]
+  topk_dims: [1, 8, 64]
+  shuffled_layers: peak
+
+ablations:
+  per_language_curves: false    # single language
+  balanced_subsample: false
